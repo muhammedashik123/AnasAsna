@@ -68,7 +68,7 @@ main{max-width:520px;margin:0 auto;position:relative;z-index:2;background:var(--
 .full{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 
 /* hero */
-.hero{display:flex;flex-direction:column;min-height:100svh;padding:calc(56px + var(--sat)) 24px calc(48px + var(--sab));justify-content:flex-end}
+.hero{display:flex;flex-direction:column;min-height:100svh;padding:calc(56px + var(--sat)) 24px calc(112px + var(--sab));justify-content:flex-end}
 .hero .ph{position:absolute;inset:0 0 auto 0;height:70%;overflow:hidden}
 .hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;transform:scale(1.18);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 body.opened .hero .ph img{transform:scale(1.02)}
@@ -483,6 +483,14 @@ h2{font-size:clamp(50px,14vw,62px)!important}
 .cal-link .ar{transition:transform .25s ease;animation:arnudge 1.6s ease-in-out infinite}
 .cal-link:focus-visible{outline:2px solid #8f5847;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.cal-g .hit svg,.cal-link .ar{animation:none}}
+/* scroll cue */
+#scue{position:fixed;left:50%;bottom:calc(20px + var(--sab));z-index:25;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+#scue.show{opacity:1;transform:translate(-50%,0)}
+#scue span{font:500 11px/1 "El Messiri",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#8f5847;padding:7px 14px;border-radius:999px;background:rgba(251,245,241,.85);box-shadow:0 6px 16px -10px rgba(110,55,40,.5)}
+#scue svg{width:22px;height:28px;fill:none;stroke:#a5674f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:cue 1.6s ease-in-out infinite}
+#scue svg path:last-child{opacity:.5}
+@keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){#scue svg{animation:none}}
 /* reveal choreography */
 .rv{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s ease;transition-delay:calc(var(--d,0) * 140ms)}
 .rv.zoom{transform:scale(.86)}
@@ -573,6 +581,7 @@ body:not(.opened) .hero .rv{opacity:0!important}
     <p class="mono foil rv zoom" style="--d:3" data-sc="grow">A &amp; A</p>
   </footer>
 </main>
+<div id="scue" aria-hidden="true"><span>Scroll down</span><svg viewBox="0 0 24 30"><path d="M5 5l7 7 7-7"/><path d="M5 15l7 7 7-7"/></svg></div>
 
 <nav class="dock" id="dock" aria-label="Quick actions">
   <a title="Directions" href="https://maps.app.goo.gl/VumThLb31JgEusKv5" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span class="sr">Directions</span></a>
@@ -738,6 +747,21 @@ addEventListener('pageshow', () => window.scrollTo(0, 0));
         setTimeout(finishOpen, 2300);
       }
     });
+  }
+
+
+  /* scroll cue + one-time peek */
+  {
+    const cue = document.getElementById('scue'); let done = false, peeking = false, t1 = 0, t2 = 0;
+    const hide = () => { if (done) return; done = true; cue.classList.remove('show'); clearTimeout(t1); clearTimeout(t2); removeEventListener('scroll', onSc); };
+    const onSc = () => { if (!peeking && scrollY > 40) hide(); };
+    const start = () => {
+      addEventListener('scroll', onSc, {passive: true});
+      t1 = setTimeout(() => { if (!done) cue.classList.add('show'); }, 900);
+      if (!reduce) t2 = setTimeout(() => { if (done || scrollY > 5) return; peeking = true; scrollTo({top: Math.min(110, innerHeight*.14), behavior: 'smooth'}); setTimeout(() => { if (!done) scrollTo({top: 0, behavior: 'smooth'}); setTimeout(() => { peeking = false; }, 700); }, 750); }, 4200);
+    };
+    if (body.classList.contains('opened')) start();
+    else { const mo = new MutationObserver(() => { if (body.classList.contains('opened')) { mo.disconnect(); start(); } }); mo.observe(body, {attributes: true, attributeFilter: ['class']}); }
   }
 
   /* scroll-linked motion */
