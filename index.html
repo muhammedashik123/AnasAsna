@@ -577,7 +577,6 @@ body:not(.opened) .hero .rv{opacity:0!important}
 <nav class="dock" id="dock" aria-label="Quick actions">
   <a title="Directions" href="https://maps.app.goo.gl/VumThLb31JgEusKv5" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span class="sr">Directions</span></a>
   <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Wedding%20of%20Anas%20%26%20Azna&dates=20261220T063000Z/20261220T100000Z&location=Lalas%20Convention%20Centre%2C%20Mevaram%2C%20Kollam&details=Wedding%20ceremony%20at%2012.00%20noon" target="_blank" rel="noopener" title="Save the date"><svg><use href="#cal"/></svg><span class="sr">Save the date</span></a>
-  <button id="share" type="button" title="Share invitation"><svg><use href="#shr"/></svg><span class="sr">Share invitation</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" hidden role="dialog" aria-label="Photo"><img alt=""><button type="button" aria-label="Close photo">&times;</button></div>
@@ -943,11 +942,7 @@ addEventListener('pageshow', () => window.scrollTo(0, 0));
   const toast = document.getElementById('toast');
   let tt = 0;
   const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2600); };
-  document.getElementById('share').addEventListener('click', async () => {
-    buzz(12);
-    try { await navigator.clipboard.writeText(`You are invited to the wedding of Anas & Azna. Sunday, 20 December 2026 at 12.00 noon, Lalas Convention Centre, Mevaram, Kollam. ${LINK}`); say('Invitation link copied. Paste it to share.'); }
-    catch (e) { say('Copy this link: ' + LINK); }
-  });
+
 
 }
 </script>
